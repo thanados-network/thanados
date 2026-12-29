@@ -314,45 +314,37 @@ CREATE TABLE thanados.sites AS (
 UPDATE thanados.sites
 SET geom = poly.geom
 FROM (SELECT ST_AsGeoJSON(pl.geom_polygon) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) AS poly       
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_polygon IS NOT NULL) AS poly
 WHERE child_id = poly.id;
 
 -- get centerpoint data if a point geometry is available
 UPDATE thanados.sites
 SET (lat, lon) = (ST_X(point.geom_point), ST_Y(point.geom_point))
-FROM (SELECT geom_point,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_point IS NOT NULL) AS point
+FROM (SELECT pl.geom_point,
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_point IS NOT NULL) AS point
 WHERE child_id = point.id;
 
 -- set point as main geometry if no polygon is available
 UPDATE thanados.sites
 SET geom = point.geom
 FROM (SELECT ST_AsGeoJSON(pnt.geom_point) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pnt ON l.range_id = pnt.entity_id
-      WHERE l.property_code = 'P53' AND pnt.geom_point IS NOT NULL) AS point
+             pnt.entity_id AS id
+      FROM model.gis pnt
+      WHERE pnt.geom_point IS NOT NULL) AS point
 WHERE child_id = point.id
   AND thanados.sites.geom ISNULL;
 
 -- get centerpoint data of polygons
 UPDATE thanados.sites
 SET (lat, lon) = (ST_X(center), ST_Y(center))
-FROM (SELECT ST_PointOnSurface(geom_polygon) AS center,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) AS poly
+FROM (SELECT ST_PointOnSurface(pl.geom_polygon) AS center,
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_polygon IS NOT NULL) AS poly
 WHERE child_id = poly.id;
 
 
@@ -402,21 +394,17 @@ SELECT
 UPDATE thanados.graves
 SET geom = poly.geom
 FROM (SELECT ST_AsGeoJSON(pl.geom_polygon) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) AS poly
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_polygon IS NOT NULL) AS poly
 WHERE child_id = poly.id;
 
 UPDATE thanados.graves
 SET geom = point.geom
 FROM (SELECT ST_AsGeoJSON(pnt.geom_point) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pnt ON l.range_id = pnt.entity_id
-      WHERE l.property_code = 'P53' AND pnt.geom_point IS NOT NULL) AS point
+             pnt.entity_id AS id
+      FROM model.gis pnt
+      WHERE pnt.geom_point IS NOT NULL) AS point
 WHERE child_id = point.id
   AND thanados.graves.geom ISNULL;
 
@@ -452,21 +440,17 @@ ORDER BY child.openatlas_class_name, parent.id, child.name;
 UPDATE thanados.burials
 SET geom = poly.geom
 FROM (SELECT ST_AsGeoJSON(pl.geom_polygon) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) AS poly
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_polygon IS NOT NULL) AS poly
 WHERE child_id = poly.id;
 
 UPDATE thanados.burials
 SET geom = point.geom
 FROM (SELECT ST_AsGeoJSON(pnt.geom_point) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pnt ON l.range_id = pnt.entity_id
-      WHERE l.property_code = 'P53' AND pnt.geom_point IS NOT NULL) AS point
+             pnt.entity_id AS id
+      FROM model.gis pnt
+      WHERE pnt.geom_point IS NOT NULL) AS point
 WHERE child_id = point.id
   AND thanados.burials.geom ISNULL;
 
@@ -498,21 +482,17 @@ ORDER BY child.openatlas_class_name, parent.id, child.name;
 UPDATE thanados.finds
 SET geom = poly.geom
 FROM (SELECT ST_AsGeoJSON(pl.geom_polygon) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) AS poly
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_polygon IS NOT NULL) AS poly
 WHERE child_id = poly.id;
 
 UPDATE thanados.finds
 SET geom = point.geom
 FROM (SELECT ST_AsGeoJSON(pnt.geom_point) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pnt ON l.range_id = pnt.entity_id
-      WHERE l.property_code = 'P53' AND pnt.geom_point IS NOT NULL) AS point
+             pnt.entity_id AS id
+      FROM model.gis pnt
+      WHERE pnt.geom_point IS NOT NULL) AS point
 WHERE child_id = point.id
   AND thanados.finds.geom ISNULL;
   
@@ -544,21 +524,17 @@ ORDER BY child.openatlas_class_name, parent.id, child.name;
 UPDATE thanados.humanremains
 SET geom = poly.geom
 FROM (SELECT ST_AsGeoJSON(pl.geom_polygon) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) AS poly
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_polygon IS NOT NULL) AS poly
 WHERE child_id = poly.id;
 
 UPDATE thanados.humanremains
 SET geom = point.geom
 FROM (SELECT ST_AsGeoJSON(pnt.geom_point) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pnt ON l.range_id = pnt.entity_id
-      WHERE l.property_code = 'P53' AND pnt.geom_point IS NOT NULL) AS point
+             pnt.entity_id AS id
+      FROM model.gis pnt
+      WHERE pnt.geom_point IS NOT NULL) AS point
 WHERE child_id = point.id
   AND thanados.humanremains.geom ISNULL;
 
@@ -626,10 +602,9 @@ UPDATE thanados.entitiestmp SET end_from = end_to WHERE end_to IS NOT NULL and e
                            NULL::geometry AS npoint
 
                           FROM model.entity e
-                                   JOIN model.link l ON e.id = l.domain_id
-                                    JOIN thanados.graves g ON e.id = g.child_id
-                                   JOIN model.gis pl ON l.range_id = pl.entity_id
-                          WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL
+                                   JOIN thanados.graves g ON e.id = g.child_id
+                                   JOIN model.gis pl ON e.id = pl.entity_id
+                          WHERE pl.geom_polygon IS NOT NULL
                           AND g.child_id != 0;
 
                           --delete sites with  only one grave
@@ -645,10 +620,9 @@ UPDATE thanados.entitiestmp SET end_from = end_to WHERE end_to IS NOT NULL and e
                            NULL::geometry AS npoint
 
                           FROM model.entity e
-                                   JOIN model.link l ON e.id = l.domain_id
-                                    JOIN thanados.graves g ON e.id = g.child_id
-                                   JOIN model.gis pl ON l.range_id = pl.entity_id
-                          WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) a GROUP BY parent_id) b WHERE b.count <= 1 ORDER BY b.count ASC);
+                                   JOIN thanados.graves g ON e.id = g.child_id
+                                   JOIN model.gis pl ON e.id = pl.entity_id
+                          WHERE pl.geom_polygon IS NOT NULL) a GROUP BY parent_id) b WHERE b.count <= 1 ORDER BY b.count ASC);
 
                     SELECT * FROM thanados.knn;
                     """
@@ -748,11 +722,9 @@ SELECT 	e.openatlas_class_name,
 	e.child_name,
 	e.parent_id,
 	e.child_id,
-	l.property_code,
-	l.range_id,
 	g.id,
 	g.geom_polygon AS geom
-	FROM thanados.graves e JOIN model.link l ON e.child_id = l.domain_id JOIN model.gis g ON l.range_id = g.entity_id WHERE l.property_code = 'P53' AND g.geom_polygon IS NOT NULL);
+	FROM thanados.graves e JOIN model.gis g ON e.child_id = g.entity_id WHERE g.geom_polygon IS NOT NULL);
 
 DROP TABLE IF EXISTS thanados.derivedDegtmp;
 CREATE TABLE thanados.derivedDegtmp AS
@@ -1783,31 +1755,28 @@ SELECT child_id,
 FROM thanados.sites;
 
 UPDATE thanados.tbl_sites
-SET polygon = geom
-FROM (SELECT ST_AsGeoJSON(geom_polygon) AS geom,
-             domain_id
+SET polygon = g.geom
+FROM (SELECT ST_AsGeoJSON(p.geom_polygon) AS geom,
+             p.entity_id
       FROM model.gis p
-               JOIN model.link l ON p.entity_id = l.range_id 
-               WHERE p.geom_polygon IS NOT NULL) g
-WHERE thanados.tbl_sites.id = g.domain_id;
+      WHERE p.geom_polygon IS NOT NULL) g
+WHERE thanados.tbl_sites.id = g.entity_id;
 
 UPDATE thanados.tbl_sites
-SET point = geom
-FROM (SELECT ST_AsGeoJSON(geom_point) AS geom,
-             domain_id
+SET point = g.geom
+FROM (SELECT ST_AsGeoJSON(p.geom_point) AS geom,
+             p.entity_id
       FROM model.gis p
-               JOIN model.link l ON p.entity_id = l.range_id
-               WHERE p.geom_point IS NOT NULL) g
-WHERE thanados.tbl_sites.id = g.domain_id;
+      WHERE p.geom_point IS NOT NULL) g
+WHERE thanados.tbl_sites.id = g.entity_id;
 
 UPDATE thanados.tbl_sites
-SET point = geom
-FROM (SELECT ST_AsGeoJSON(ST_PointOnSurface(geom_polygon)) AS geom,
-             domain_id
+SET point = g.geom
+FROM (SELECT ST_AsGeoJSON(ST_PointOnSurface(p.geom_polygon)) AS geom,
+             p.entity_id
       FROM model.gis p
-               JOIN model.link l ON p.entity_id = l.range_id
-               WHERE p.geom_polygon IS NOT NULL) g
-WHERE thanados.tbl_sites.id = g.domain_id AND tbl_sites.point ISNULL;
+      WHERE p.geom_polygon IS NOT NULL) g
+WHERE thanados.tbl_sites.id = g.entity_id AND tbl_sites.point ISNULL;
 
 DROP TABLE IF EXISTS thanados.tbl_sitescomplete;
 CREATE TABLE thanados.tbl_sitescomplete

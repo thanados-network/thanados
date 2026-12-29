@@ -212,7 +212,7 @@ network.on("doubleClick", function (params) {
         if (entities.includes(node.group)) window.open('/entity/' + node.id);
         if (node.group === 'classification' ) window.open('/vocabulary/' + node.id);
         if (node.group === 'external_reference geonames' ) window.open('https://www.geonames.org/' + node.label);
-        if (['bibliography', 'place_location', 'file'].includes(node.group)) window.open('/entity/' + entId);
+        if (['bibliography', 'administrative_unit', 'file'].includes(node.group)) window.open('/entity/' + entId);
     }
 });
 
