@@ -319,45 +319,37 @@ CREATE TABLE devill.sites AS (
 UPDATE devill.sites
 SET geom = poly.geom
 FROM (SELECT ST_AsGeoJSON(pl.geom_polygon) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) AS poly       
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_polygon IS NOT NULL) AS poly
 WHERE child_id = poly.id;
 
 -- get centerpoint data if a point geometry is available
 UPDATE devill.sites
 SET (lat, lon) = (ST_X(point.geom_point), ST_Y(point.geom_point))
-FROM (SELECT geom_point,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_point IS NOT NULL) AS point
+FROM (SELECT pl.geom_point,
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_point IS NOT NULL) AS point
 WHERE child_id = point.id;
 
 -- set point as main geometry if no polygon is available
 UPDATE devill.sites
 SET geom = point.geom
 FROM (SELECT ST_AsGeoJSON(pnt.geom_point) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pnt ON l.range_id = pnt.entity_id
-      WHERE l.property_code = 'P53' AND pnt.geom_point IS NOT NULL) AS point
+             pnt.entity_id AS id
+      FROM model.gis pnt
+      WHERE pnt.geom_point IS NOT NULL) AS point
 WHERE child_id = point.id
   AND devill.sites.geom ISNULL;
 
 -- get centerpoint data of polygons
 UPDATE devill.sites
 SET (lat, lon) = (ST_X(center), ST_Y(center))
-FROM (SELECT ST_PointOnSurface(geom_polygon) AS center,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) AS poly
+FROM (SELECT ST_PointOnSurface(pl.geom_polygon) AS center,
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_polygon IS NOT NULL) AS poly
 WHERE child_id = poly.id;
 
 
@@ -407,21 +399,17 @@ SELECT
 UPDATE devill.graves
 SET geom = poly.geom
 FROM (SELECT ST_AsGeoJSON(pl.geom_polygon) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) AS poly
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_polygon IS NOT NULL) AS poly
 WHERE child_id = poly.id;
 
 UPDATE devill.graves
 SET geom = point.geom
 FROM (SELECT ST_AsGeoJSON(pnt.geom_point) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pnt ON l.range_id = pnt.entity_id
-      WHERE l.property_code = 'P53' AND pnt.geom_point IS NOT NULL) AS point
+             pnt.entity_id AS id
+      FROM model.gis pnt
+      WHERE pnt.geom_point IS NOT NULL) AS point
 WHERE child_id = point.id
   AND devill.graves.geom ISNULL;
 
@@ -457,21 +445,17 @@ ORDER BY child.openatlas_class_name, parent.id, child.name;
 UPDATE devill.burials
 SET geom = poly.geom
 FROM (SELECT ST_AsGeoJSON(pl.geom_polygon) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) AS poly
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_polygon IS NOT NULL) AS poly
 WHERE child_id = poly.id;
 
 UPDATE devill.burials
 SET geom = point.geom
 FROM (SELECT ST_AsGeoJSON(pnt.geom_point) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pnt ON l.range_id = pnt.entity_id
-      WHERE l.property_code = 'P53' AND pnt.geom_point IS NOT NULL) AS point
+             pnt.entity_id AS id
+      FROM model.gis pnt
+      WHERE pnt.geom_point IS NOT NULL) AS point
 WHERE child_id = point.id
   AND devill.burials.geom ISNULL;
 
@@ -503,21 +487,17 @@ ORDER BY child.openatlas_class_name, parent.id, child.name;
 UPDATE devill.finds
 SET geom = poly.geom
 FROM (SELECT ST_AsGeoJSON(pl.geom_polygon) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) AS poly
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_polygon IS NOT NULL) AS poly
 WHERE child_id = poly.id;
 
 UPDATE devill.finds
 SET geom = point.geom
 FROM (SELECT ST_AsGeoJSON(pnt.geom_point) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pnt ON l.range_id = pnt.entity_id
-      WHERE l.property_code = 'P53' AND pnt.geom_point IS NOT NULL) AS point
+             pnt.entity_id AS id
+      FROM model.gis pnt
+      WHERE pnt.geom_point IS NOT NULL) AS point
 WHERE child_id = point.id
   AND devill.finds.geom ISNULL;
   
@@ -549,21 +529,17 @@ ORDER BY child.openatlas_class_name, parent.id, child.name;
 UPDATE devill.humanremains
 SET geom = poly.geom
 FROM (SELECT ST_AsGeoJSON(pl.geom_polygon) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pl ON l.range_id = pl.entity_id
-      WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) AS poly
+             pl.entity_id AS id
+      FROM model.gis pl
+      WHERE pl.geom_polygon IS NOT NULL) AS poly
 WHERE child_id = poly.id;
 
 UPDATE devill.humanremains
 SET geom = point.geom
 FROM (SELECT ST_AsGeoJSON(pnt.geom_point) AS geom,
-             e.id
-      FROM model.entity e
-               JOIN model.link l ON e.id = l.domain_id
-               JOIN model.gis pnt ON l.range_id = pnt.entity_id
-      WHERE l.property_code = 'P53' AND pnt.geom_point IS NOT NULL) AS point
+             pnt.entity_id AS id
+      FROM model.gis pnt
+      WHERE pnt.geom_point IS NOT NULL) AS point
 WHERE child_id = point.id
   AND devill.humanremains.geom ISNULL;
 
@@ -609,17 +585,6 @@ UPDATE devill.entitiestmp SET end_to = end_from WHERE end_from IS NOT NULL and e
 UPDATE devill.entitiestmp SET end_from = end_to WHERE end_to IS NOT NULL and end_from IS NULL;
 
 
-CREATE TABLE devill.entitiestmp2 AS 
-SELECT
-e.*, l.range_id AS place_id FROM devill.entitiestmp e LEFT JOIN model.link l ON e.child_id = l.domain_id WHERE l.property_code = 'P53'
-UNION ALL
-SELECT e.*, NULL AS place_id FROM devill.entitiestmp e WHERE e.child_id = 0;
-
-DROP TABLE devill.entitiestmp;
-CREATE TABLE devill.entitiestmp AS SELECT * FROM devill.entitiestmp2;
-DROP TABLE devill.entitiestmp2;
-
-
 
 """
     g.cursor.execute(sql_1)
@@ -645,10 +610,9 @@ DROP TABLE devill.entitiestmp2;
                            NULL::geometry AS npoint
 
                           FROM model.entity e
-                                   JOIN model.link l ON e.id = l.domain_id
-                                    JOIN devill.graves g ON e.id = g.child_id
-                                   JOIN model.gis pl ON l.range_id = pl.entity_id
-                          WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL
+                                   JOIN devill.graves g ON e.id = g.child_id
+                                   JOIN model.gis pl ON e.id = pl.entity_id
+                          WHERE pl.geom_polygon IS NOT NULL
                           AND g.child_id != 0;
 
                           --delete sites with  only one grave
@@ -664,10 +628,9 @@ DROP TABLE devill.entitiestmp2;
                            NULL::geometry AS npoint
 
                           FROM model.entity e
-                                   JOIN model.link l ON e.id = l.domain_id
-                                    JOIN devill.graves g ON e.id = g.child_id
-                                   JOIN model.gis pl ON l.range_id = pl.entity_id
-                          WHERE l.property_code = 'P53' AND pl.geom_polygon IS NOT NULL) a GROUP BY parent_id) b WHERE b.count <= 1 ORDER BY b.count ASC);
+                                   JOIN devill.graves g ON e.id = g.child_id
+                                   JOIN model.gis pl ON e.id = pl.entity_id
+                          WHERE pl.geom_polygon IS NOT NULL) a GROUP BY parent_id) b WHERE b.count <= 1 ORDER BY b.count ASC);
 
                     SELECT * FROM devill.knn;
                     """
@@ -717,7 +680,7 @@ SELECT DISTINCT types_all.id,
 FROM devill.types_all,
      devill.entitiestmp,
      model.link
-WHERE (entitiestmp.child_id = link.domain_id OR entitiestmp.place_id = link.domain_id)
+WHERE entitiestmp.child_id = link.domain_id
   AND link.range_id = types_all.id
   AND devill.entitiestmp.child_id != 0
 ORDER BY entity_id, types_all.name_path;
@@ -767,11 +730,9 @@ SELECT 	e.openatlas_class_name,
 	e.child_name,
 	e.parent_id,
 	e.child_id,
-	l.property_code,
-	l.range_id,
 	g.id,
 	g.geom_polygon AS geom
-	FROM devill.graves e JOIN model.link l ON e.child_id = l.domain_id JOIN model.gis g ON l.range_id = g.entity_id WHERE l.property_code = 'P53' AND g.geom_polygon IS NOT NULL);
+	FROM devill.graves e JOIN model.gis g ON e.child_id = g.entity_id WHERE g.geom_polygon IS NOT NULL);
 
 DROP TABLE IF EXISTS devill.derivedDegtmp;
 CREATE TABLE devill.derivedDegtmp AS
@@ -1822,31 +1783,28 @@ SELECT child_id,
 FROM devill.sites;
 
 UPDATE devill.tbl_sites
-SET polygon = geom
-FROM (SELECT ST_AsGeoJSON(geom_polygon) AS geom,
-             domain_id
+SET polygon = g.geom
+FROM (SELECT ST_AsGeoJSON(p.geom_polygon) AS geom,
+             p.entity_id
       FROM model.gis p
-               JOIN model.link l ON p.entity_id = l.range_id 
-               WHERE p.geom_polygon IS NOT NULL) g
-WHERE devill.tbl_sites.id = g.domain_id;
+      WHERE p.geom_polygon IS NOT NULL) g
+WHERE devill.tbl_sites.id = g.entity_id;
 
 UPDATE devill.tbl_sites
-SET point = geom
-FROM (SELECT ST_AsGeoJSON(geom_point) AS geom,
-             domain_id
+SET point = g.geom
+FROM (SELECT ST_AsGeoJSON(p.geom_point) AS geom,
+             p.entity_id
       FROM model.gis p
-               JOIN model.link l ON p.entity_id = l.range_id
-               WHERE p.geom_point IS NOT NULL) g
-WHERE devill.tbl_sites.id = g.domain_id;
+      WHERE p.geom_point IS NOT NULL) g
+WHERE devill.tbl_sites.id = g.entity_id;
 
 UPDATE devill.tbl_sites
-SET point = geom
-FROM (SELECT ST_AsGeoJSON(ST_PointOnSurface(geom_polygon)) AS geom,
-             domain_id
+SET point = g.geom
+FROM (SELECT ST_AsGeoJSON(ST_PointOnSurface(p.geom_polygon)) AS geom,
+             p.entity_id
       FROM model.gis p
-               JOIN model.link l ON p.entity_id = l.range_id
-               WHERE p.geom_polygon IS NOT NULL) g
-WHERE devill.tbl_sites.id = g.domain_id AND tbl_sites.point ISNULL;
+      WHERE p.geom_polygon IS NOT NULL) g
+WHERE devill.tbl_sites.id = g.entity_id AND tbl_sites.point ISNULL;
 
 DROP TABLE IF EXISTS devill.tbl_sitescomplete;
 CREATE TABLE devill.tbl_sitescomplete

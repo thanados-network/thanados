@@ -394,42 +394,49 @@ CREATE TABLE devill.tmpsites AS (
             entities.append(row.range_id)
 
         entities = list(dict.fromkeys(entities))
-        entities = tuple(entities)
+        entities = tuple(entities) if entities else (id,)
 
-        sqltypes = """
-                WITH RECURSIVE supertypes AS (
-                    	SELECT
-                    		id,
-                    		parent_id
-                    	FROM
-                    		thanados.types_all
-                    	WHERE
-                    		id IN %(id)s
-                    	UNION
-                    		SELECT
-                    		l.id,
-                    		l.parent_id
-                    	FROM
-                    		thanados.types_all l INNER JOIN supertypes s ON s.parent_id = l.id
-                    ) SELECT
-                    	*
-                    FROM
-                    	supertypes;
-                """
+        if types:
+            sqltypes = """
+                    WITH RECURSIVE supertypes AS (
+                        	SELECT
+                        		id,
+                        		parent_id
+                        	FROM
+                        		devill.types_all
+                        	WHERE
+                        		id IN %(id)s
+                        	UNION
+                        		SELECT
+                        		l.id,
+                        		l.parent_id
+                        	FROM
+                        		devill.types_all l INNER JOIN supertypes s ON s.parent_id = l.id
+                        ) SELECT
+                        	*
+                        FROM
+                        	supertypes;
+                    """
 
-        g.cursor.execute(sqltypes, {"id": tuple(types)})
-        resulttypes = g.cursor.fetchall()
+            g.cursor.execute(sqltypes, {"id": tuple(types)})
+            resulttypes = g.cursor.fetchall()
 
-        for row in resulttypes:
-            if row.parent_id:
-                edges.append({'from': row.id, 'to': row.parent_id})
-                types.append(row.id)
-                types.append(row.parent_id)
+            for row in resulttypes:
+                if row.parent_id:
+                    edges.append({'from': row.id, 'to': row.parent_id})
+                    types.append(row.id)
+                    types.append(row.parent_id)
 
-        sql2 = """
-                    SELECT id, name, openatlas_class_name FROM model.entity WHERE id IN %(entities)s OR id IN %(types)s
-                        """
-        g.cursor.execute(sql2, {"entities": entities, "types": tuple(types)})
+        if types:
+            sql2 = """
+                        SELECT id, name, openatlas_class_name FROM model.entity WHERE id IN %(entities)s OR id IN %(types)s
+                            """
+            g.cursor.execute(sql2, {"entities": entities, "types": tuple(types)})
+        else:
+            sql2 = """
+                        SELECT id, name, openatlas_class_name FROM model.entity WHERE id IN %(entities)s
+                            """
+            g.cursor.execute(sql2, {"entities": entities})
         result2 = g.cursor.fetchall()
 
         for row in result2:
