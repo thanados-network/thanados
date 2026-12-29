@@ -61,3 +61,11 @@ managed = true
 
 [tool.setuptools]
 packages = ["thanados"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+markers = [
+    "network: tests performing live HTTP requests against external services (Getty AAT, Wikidata, OpenAtlas API, favicons)",
+]
+addopts = "-ra"

@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from datetime import datetime
 
@@ -26,7 +27,7 @@ def admin():  # pragma: no cover
         abort(403)
 
     try:
-        with open(app.root_path + "/../instance/site_list.txt") as file:
+        with open(app.config['SITE_LIST_PATH']) as file:
             g.site_list = json.loads(file.read())
     except Exception as e:  # pragma: no cover
         pass
@@ -36,15 +37,17 @@ def admin():  # pragma: no cover
 
     if form.validate_on_submit():
         try:
-            with open(app.root_path + "/../instance/site_list.txt",
-                      'w') as file:
+            os.makedirs(
+                os.path.dirname(app.config['SITE_LIST_PATH']),
+                exist_ok=True)
+            with open(app.config['SITE_LIST_PATH'], 'w') as file:
                 file.write(form.site_list.data)
                 return redirect(url_for('admin'))
         except Exception as e:  # pragma: no cover
             pass
 
     try:
-        with open(app.root_path + "/../instance/site_list.txt") as file:
+        with open(app.config['SITE_LIST_PATH']) as file:
             form.site_list.data = file.read()
     except Exception as e:  # pragma: no cover
         pass
@@ -2926,10 +2929,13 @@ def geoclean_execute():  # pragma: no cover
 
                     try:
                         response = requests.get(icons[0].url, stream=True)
-                        with open(
-                                app.root_path + '/static/images/favicons/' + str(
-                                    ref_id) + '.{}'.format(icons[0].format),
-                                'wb') as image:
+                        favicon_path = os.path.join(
+                            app.config['FAVICON_FOLDER_PATH'],
+                            f'{ref_id}.{icons[0].format}')
+                        os.makedirs(
+                            os.path.dirname(favicon_path),
+                            exist_ok=True)
+                        with open(favicon_path, 'wb') as image:
                             for chunk in response.iter_content(1024):
                                 image.write(chunk)
                             fav_filename = '/static/images/favicons/' + str(

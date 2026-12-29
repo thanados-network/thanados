@@ -1,3 +1,11 @@
+[run]
+data_file = tests/.coverage
+omit =
+    thanados/models/iosacal/*
+
+[html]
+directory = tests/cover
+
 [report]
 precision=2
 sort=cover

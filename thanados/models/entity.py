@@ -641,7 +641,9 @@ class RCData:
                 # abort(400)
             else:
                 buf.seek(0)
-                filename = app.root_path + "/static/images/rc_dates/rc_" + entid + ".png"
+                filename = os.path.join(
+                    app.config['RC_DATES_FOLDER_PATH'],
+                    f'rc_{entid}.png')
                 # print(filename)
                 os.makedirs(os.path.dirname(filename), exist_ok=True)
 
@@ -726,9 +728,13 @@ class RCData:
                     else:
                         buf.seek(0)
 
-                        with open(
-                                app.root_path + "/static/images/rc_dates/rc_stacked_" + str(
-                                    entId) + ".png", "wb") as f:
+                        stacked_filename = os.path.join(
+                            app.config['RC_DATES_FOLDER_PATH'],
+                            f'rc_stacked_{entId}.png')
+                        os.makedirs(
+                            os.path.dirname(stacked_filename),
+                            exist_ok=True)
+                        with open(stacked_filename, "wb") as f:
                             f.write(buf.getbuffer())
                         matplotlib.pyplot.close(fig='all')
 

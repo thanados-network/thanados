@@ -26,6 +26,8 @@ thanados/install/*
 
 # ide
 .idea
+.junie
+.run
 
 #tests
 tests/cover/*

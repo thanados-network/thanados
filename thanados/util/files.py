@@ -26,11 +26,14 @@ def api_download():
     g.cursor.execute(sql_files)
     licensed_file_entities = g.cursor.fetchall()
 
+    upload_folder = app.config['UPLOAD_FOLDER_PATH']
+    os.makedirs(upload_folder, exist_ok=True)
+
     for row in licensed_file_entities:
         found = False
         for extension in app.config['MEDIA_EXTENSION']:
             file_name = f'{row.id}{extension}'
-            path = f'thanados{app.config["WEB_FOLDER_PATH"]}/{file_name}'
+            path = os.path.join(upload_folder, file_name)
             if os.path.isfile(path):
                 message = f'{file_name} already exists'
                 found = True
@@ -44,9 +47,7 @@ def api_download():
                     r = requests.get(app.config["API_FILE_DISPLAY"] + file_name)
                     # print(f'trying {extension}: {r.status_code}')
                     if r.status_code == 200:
-                        path = \
-                            f'thanados{app.config["WEB_FOLDER_PATH"]}/' \
-                            f'{file_name}'
+                        path = os.path.join(upload_folder, file_name)
                         with open(path, 'wb') as f:
                             f.write(r.content)
                         message = f'downloaded: {file_name}'

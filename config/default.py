@@ -18,6 +18,9 @@ WEB_FOLDER_PATH = '/static/images/entities'
 JPG_FOLDER_PATH = '/static/images/jpgs'
 UPLOAD_FOLDER_PATH = os.path.dirname(__file__) + '/../thanados' + WEB_FOLDER_PATH
 UPLOAD_JPG_FOLDER_PATH = os.path.dirname(__file__) + '/../thanados' + JPG_FOLDER_PATH
+SITE_LIST_PATH = os.path.dirname(__file__) + '/../instance/site_list.txt'
+FAVICON_FOLDER_PATH = os.path.dirname(__file__) + '/../thanados/static/images/favicons'
+RC_DATES_FOLDER_PATH = os.path.dirname(__file__) + '/../thanados/static/images/rc_dates'
 
 THUNDERFOREST_API_KEY = 'yourAPIKey'
 OPENATLAS_URL = 'https://thanados.openatlas.eu/update/'

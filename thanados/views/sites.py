@@ -14,7 +14,7 @@ def sites(domain_=None, date_=None):
     site_list = Data.get_list()
 
     try:
-        with open(app.root_path + "/../instance/site_list.txt") as file:
+        with open(app.config['SITE_LIST_PATH']) as file:
             g.sites_online = json.loads(file.read())
             online_sites = str(g.sites_online)
             print(online_sites)
@@ -24,7 +24,7 @@ def sites(domain_=None, date_=None):
     f = open(app.root_path + '/../instance/domains.json')
     data = json.load(f)
 
-    f = open(app.root_path + '/../instance/site_list.txt')
+    f = open(app.config['SITE_LIST_PATH'])
     siteArray = json.load(f)
 
     nameArray = []
